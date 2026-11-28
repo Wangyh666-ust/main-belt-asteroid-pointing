@@ -1,0 +1,146 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="155mm" height="121.91mm" viewBox="0 0 1424 1120" shape-rendering="geometricPrecision" text-rendering="optimizeLegibility">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9.7" refY="5" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#697783"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9.7" refY="5" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#2468a2"/>
+    </marker>
+    <style>text{font-family:Arial,Helvetica,sans-serif;fill:#17212b}.title{font-size:30px;font-weight:700}.section{font-size:22px;font-weight:700}.node-title{font-size:22px;font-weight:700}.body{font-size:20px}.small{font-size:18px}.muted{fill:#65727d}.blue{fill:#15518f}.box{stroke-width:2}.solid{fill:none;stroke:#697783;stroke-width:2.4;marker-end:url(#arrow-gray)}.learned{fill:none;stroke:#2468a2;stroke-width:2.8;marker-end:url(#arrow-blue)}.dashed{fill:none;stroke:#697783;stroke-width:2.3;stroke-dasharray:8 7;marker-end:url(#arrow-gray)}
+text{font-kerning:normal}.solid,.learned,.dashed{stroke-linejoin:round}</style>
+  </defs>
+  <title>From a single-night tracklet to a corrected sky position</title>
+  <desc>Forecast generation uses solid arrows. Supervised training uses dashed arrows. The learned correction path is blue.</desc>
+  <rect x="0" y="0" width="1424" height="1120" fill="#ffffff"/>
+  <text class="title" x="712" y="46" text-anchor="middle">From a single-night tracklet to a corrected sky position</text>
+  <g transform="translate(282 76)">
+    <line x1="0" y1="0" x2="46" y2="0" stroke="#697783" stroke-width="2.4" marker-end="url(#arrow-gray)"/>
+    <text class="small muted" x="60" y="5" text-anchor="start">Forecast generation</text>
+    <line x1="290" y1="0" x2="336" y2="0" stroke="#697783" stroke-width="2.3" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"/>
+    <text class="small muted" x="350" y="5" text-anchor="start">Supervised training</text>
+    <line x1="580" y1="0" x2="626" y2="0" stroke="#2468a2" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+    <text class="small blue" x="640" y="5" text-anchor="start">Learned correction</text>
+  </g>
+  <path d="M54 115H1370Q1394 115 1394 139V631Q1394 655 1370 655H54Q30 655 30 631V139Q30 115 54 115Z" fill="#f8fcff" stroke="#397ac0" stroke-width="2"/>
+  <path d="M54 695H1370Q1394 695 1394 719V976Q1394 1000 1370 1000H54Q30 1000 30 976V719Q30 695 54 695Z" fill="#fffdf6" stroke="#e0a23b" stroke-width="2"/>
+  <text class="section blue" x="58" y="151" text-anchor="start">Forecast generation</text>
+  <text class="small muted" x="58" y="176" text-anchor="start">Solid arrows · all quantities are available before the follow-up exposure</text>
+  <text class="section" x="58" y="734" fill="#b66a11" text-anchor="start" style="fill:#95560e">Supervised training</text>
+  <text class="small muted" x="58" y="759" text-anchor="start">Training only · dashed arrows</text>
+  <g>
+    <path class="solid" d="M315 425H345" style="marker-end:none"/>
+    <path class="solid" d="M345 425V267H379"/>
+    <path class="solid" d="M345 425V497H379"/>
+    <path class="solid" d="M345 425H699"/>
+    <circle cx="345" cy="425" r="3.8" fill="#697783"/>
+    <path class="solid" d="M630 267H835V299"/>
+    <path class="solid" d="M630 497H699"/>
+    <path class="solid" d="M610 215V193H1019"/>
+    <path class="learned" d="M970 425H1039"/>
+    <path class="learned" d="M1200 300V281"/>
+    <path class="learned" d="M1200 239V223"/>
+    <path class="dashed" d="M580 820H699"/>
+    <path class="dashed" d="M580 920H699" stroke-width="2.3"/>
+    <path class="dashed" d="M990 870H1200V552"/>
+  </g>
+  <g id="inputs">
+    <path d="M73 300H297Q315 300 315 318V532Q315 550 297 550H73Q55 550 55 532V318Q55 300 73 300Z" fill="#ffffff" stroke="#397ac0" class="box"/>
+    <path d="M73 300H297Q315 300 315 318V355H55V318Q55 300 73 300Z" fill="#e5f2fd"/>
+    <text class="node-title" x="185" y="335" text-anchor="middle">Observation inputs</text>
+    <circle cx="78" cy="397" r="4.6" fill="#397ac0"/>
+    <circle cx="98" cy="389" r="4.6" fill="#397ac0"/>
+    <circle cx="118" cy="376" r="4.6" fill="#397ac0"/>
+    <path d="M78 397L98 389L118 376" fill="none" stroke="#397ac0" stroke-width="2"/>
+    <text class="body" x="133" y="379" font-weight="700" text-anchor="start" style="font-size:18.5px">Three observations</text>
+    <text class="body" x="133" y="402" font-weight="700" text-anchor="start" style="font-size:18.5px">in one night</text>
+    <text class="small muted" x="75" y="430" text-anchor="start">time + sky direction</text>
+    <line x1="75" y1="450" x2="295" y2="450" stroke="#d5dde4" stroke-width="1.5"/>
+    <text class="body" x="75" y="482" font-weight="700" text-anchor="start">Planned follow-up</text>
+    <text class="body" x="75" y="505" font-weight="700" text-anchor="start">epoch and station</text>
+    <text class="small muted" x="75" y="536" text-anchor="start">fixes the lead <tspan font-style="italic">h</tspan></text>
+  </g>
+  <g id="classical-forecasts">
+    <text class="small muted" x="505" y="201" text-anchor="middle">Classical forecasts</text>
+    <rect x="380" y="215" width="250" height="105" rx="16" fill="#fff9dc" stroke="#9b8e55" class="box"/>
+    <circle cx="420" cy="267" r="21" fill="#ffffff" stroke="#9b8e55" stroke-width="2"/>
+    <path d="M406 274Q416 248 425 265T435 262" fill="none" stroke="#766b35" stroke-width="2"/>
+    <text class="node-title" x="458" y="261" text-anchor="start">Two-body</text>
+    <text class="node-title" x="458" y="286" text-anchor="start">orbit fit</text>
+    <rect x="380" y="445" width="250" height="105" rx="16" fill="#fff9dc" stroke="#9b8e55" class="box"/>
+    <circle cx="420" cy="497" r="21" fill="#ffffff" stroke="#9b8e55" stroke-width="2"/>
+    <path d="M407 506L433 488" fill="none" stroke="#766b35" stroke-width="2.5"/>
+    <text class="node-title" x="458" y="491" text-anchor="start">Linear</text>
+    <text class="node-title" x="458" y="516" text-anchor="start">extrapolation</text>
+    <rect x="361" y="574" width="288" height="55" rx="12" fill="#ffffff" stroke="#c9d1d8" stroke-width="1.5"/>
+    <text class="small muted" x="505" y="597" text-anchor="middle">Both predict a direction for the</text>
+    <text class="small muted" x="505" y="616" text-anchor="middle">planned epoch and station.</text>
+  </g>
+  <g id="features">
+    <rect x="700" y="300" width="270" height="250" rx="18" fill="#ffffff" stroke="#6a9dca" class="box"/>
+    <rect x="700" y="300" width="270" height="65" rx="18" fill="#e5f2fd"/>
+    <path d="M700 347V318Q700 300 718 300H952Q970 300 970 318V347Z" fill="#e5f2fd"/>
+    <text class="node-title blue" x="835" y="327" text-anchor="middle">27 forecast-time</text>
+    <text class="node-title blue" x="835" y="352" text-anchor="middle">features</text>
+    <rect x="726" y="390" width="218" height="31" rx="8" fill="#f4f8fb"/>
+    <text class="body" x="742" y="412" text-anchor="start">Tracklet motion</text>
+    <rect x="726" y="431" width="218" height="31" rx="8" fill="#f4f8fb"/>
+    <text class="body" x="742" y="453" text-anchor="start">Observing geometry</text>
+    <rect x="726" y="472" width="218" height="55" rx="8" fill="#f4f8fb"/>
+    <text class="body" x="742" y="495" text-anchor="start">Fit diagnostics and</text>
+    <text class="body" x="742" y="517" text-anchor="start">forecast differences</text>
+  </g>
+  <g id="model">
+    <rect x="1040" y="300" width="320" height="250" rx="18" fill="#ffffff" stroke="#2468a2" stroke-width="2.5"/>
+    <rect x="1040" y="300" width="320" height="65" rx="18" fill="#e5f2fd"/>
+    <path d="M1040 347V318Q1040 300 1058 300H1342Q1360 300 1360 318V347Z" fill="#e5f2fd"/>
+    <text class="node-title blue" x="1200" y="327" text-anchor="middle">Gradient-boosted</text>
+    <text class="node-title blue" x="1200" y="352" text-anchor="middle">trees</text>
+    <rect x="1070" y="389" width="260" height="42" rx="9" fill="#f4f8fb"/>
+    <text class="body" x="1200" y="416" text-anchor="middle">East correction rate</text>
+    <rect x="1070" y="441" width="260" height="42" rx="9" fill="#f4f8fb"/>
+    <text class="body" x="1200" y="468" text-anchor="middle">North correction rate</text>
+    <text class="small muted" x="1200" y="507" text-anchor="middle">(arcsec/day)</text>
+    <text class="small muted" x="1200" y="532" text-anchor="middle" font-style="italic">one pair per lead time</text>
+  </g>
+  <g id="reference-direction">
+    <rect x="709" y="145" width="239" height="40" rx="10" fill="#ffffff" stroke="#c9d1d8" stroke-width="1.5"/>
+    <text class="body muted" x="830" y="171" text-anchor="middle">reference direction <tspan font-style="italic">u</tspan></text>
+  </g>
+  <g id="merge">
+    <circle cx="1200" cy="260" r="21" fill="#ffffff" stroke="#2468a2" stroke-width="2.5"/>
+    <text x="1200" y="268" font-size="22" font-weight="700" fill="#15518f" text-anchor="middle">× <tspan font-style="italic">h</tspan></text>
+    <text class="small muted" x="1158" y="253" text-anchor="end">offsets</text>
+    <text class="small muted" x="1158" y="273" text-anchor="end">(arcsec)</text>
+    <text class="small muted" x="1250" y="253" text-anchor="start"><tspan font-style="italic">h</tspan>: actual lead</text>
+    <text class="small muted" x="1250" y="273" text-anchor="start">(days)</text>
+  </g>
+  <g id="output">
+    <path d="M1037 136H1343Q1360 136 1360 153V205Q1360 222 1343 222H1037Q1020 222 1020 205V153Q1020 136 1037 136Z" fill="#e7f5e2" stroke="#40743a" stroke-width="2.5"/>
+    <text class="node-title" x="1190" y="163" text-anchor="middle" fill="#2f6838" style="fill:#2f6838">Corrected sky position</text>
+    <text class="body" x="1190" y="188" text-anchor="middle">offsets in the tangent plane,</text>
+    <text class="body" x="1190" y="212" text-anchor="middle">mapped back to the sphere</text>
+  </g>
+  <g id="training-inputs">
+    <rect x="300" y="785" width="280" height="70" rx="14" fill="#fde7e7" stroke="#b84e4e" class="box"/>
+    <text class="node-title" x="440" y="814" text-anchor="middle">Measured follow-up</text>
+    <text class="node-title" x="440" y="838" text-anchor="middle">position</text>
+    <rect x="300" y="885" width="280" height="70" rx="14" fill="#fff9dc" stroke="#9b8e55" class="box"/>
+    <text class="node-title" x="440" y="928" text-anchor="middle">Two-body forecast</text>
+  </g>
+  <g id="training-target">
+    <rect x="700" y="797" width="290" height="146" rx="17" fill="#ffffff" stroke="#b84e4e" class="box"/>
+    <text class="node-title" x="845" y="850" text-anchor="middle">Target east/north</text>
+    <text class="node-title" x="845" y="875" text-anchor="middle">offsets per day</text>
+    <line x1="730" y1="891" x2="960" y2="891" stroke="#e0e0e0" stroke-width="1.5"/>
+    <text class="body muted" x="845" y="920" text-anchor="middle" font-style="italic">(arcsec/day)</text>
+    <rect x="1011" y="812" width="169" height="39" rx="10" fill="#ffffff" stroke="#c9d1d8" stroke-width="1.5"/>
+    <text class="small muted" x="1095" y="838" text-anchor="middle" font-style="italic">training labels</text>
+  </g>
+  <g id="scoring-note">
+    <rect x="260" y="1030" width="904" height="56" rx="14" fill="#f4f6f8" stroke="#c9d1d8" stroke-width="1.5"/>
+    <circle cx="299" cy="1058" r="13" fill="#ffffff" stroke="#697783" stroke-width="1.5"/>
+    <path d="M294 1058L298 1062L306 1053" fill="none" stroke="#397ac0" stroke-width="2"/>
+    <text class="body muted" x="712" y="1065" text-anchor="middle" font-style="italic">Held-out follow-up positions are used only for scoring.</text>
+  </g>
+</svg>

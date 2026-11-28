@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.aux
+*.log
+*.blg
+*.out
+position_correction_cpu.html
+position_correction_cpu.png

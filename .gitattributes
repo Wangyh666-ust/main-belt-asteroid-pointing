@@ -1,0 +1,5 @@
+# Preserve the archived bytes used by the forecast and field-centre hash checks.
+cloud/** -text
+KIMI_FIELD_CENTER_TASK.md -text
+*.pdf binary
+*.gz binary

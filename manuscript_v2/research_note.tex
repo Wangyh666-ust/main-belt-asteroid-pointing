@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{fontspec,xeCJK,microtype,enumitem}
+\setCJKmainfont{FandolSong-Regular.otf}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\input{author}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.5em}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\begin{document}
+{\Large\bfseries PHYS1002 research note\par}
+{\large\PaperTitle\par}
+\PaperAuthor
+
+\section*{A. Scientific problem and contribution}
+The initial question was how well a short sequence of observations can predict an asteroid's trajectory. A position on the sky gave this question an observable endpoint. Three observations from a single station constrain the apparent motion but leave substantial freedom in distance and radial velocity. Each predictor therefore had to return a direction for an actual future epoch and station. The test concerned known main-belt candidates with suitable follow-up in the archive. It did not require that one orbit fit all corrected pointings.
+
+Three papers helped define the contribution. \citet{espitia2021} evaluated search regions from short arcs. \citet{peng2018} learned orbit corrections for simulated Earth-orbiting objects. \citet{geroni2026} inferred range and range rate from three angular observations of near-Earth objects. This investigation evaluates a different endpoint, the angular error of a single predicted pointing against later main-belt astrometry. A learned east--north correction reduced the median seven-day error from 6.17 to 2.38 arcmin on 96 held-out asteroids. At thirty days the result was more sensitive to which objects had follow-up at every lead.
+
+\section*{B. Target journals and proposed length}
+\emph{Icarus}, \emph{The Planetary Science Journal}, and \emph{Monthly Notices of the Royal Astronomical Society} publish original work relevant to planetary astronomy. \emph{Icarus} was the closest fit because its readers use short-arc orbit solutions to plan follow-up, as in the two studies cited below. A regular research article gives space to describe which archived tracklets qualified, how each comparison chose its pointing, and why the number of available objects changes with forecast date.
+
+\citet{virtanen2001} develop their method in relation to recovery and linkage. \citet{farnocchia2015} explain which orbital variables the data constrain before presenting examples. These two \emph{Icarus} articles informed the order of the introduction and methods. The plan allowed about 4,500 words for the body. The final body contains approximately 4,480 words from the introduction through the conclusions, excluding headings, citations, mathematics, captions, tables, references, and disclosures. The abstract is separate from both counts. One table gives the primary comparisons. The appendix tabulates the predictors and the blend and input-station controls. Three figures show paired errors, changes with lead time, and geometric field coverage. The author supplied the editable diagram in the appendix. Its dashed training path shows where the later astrometry enters, while the solid path shows how to issue a forecast. The discussion uses the paired change in field coverage to connect angular error to the choice of a telescope pointing.
+
+The \href{https://www.sciencedirect.com/journal/icarus/publish/guide-for-authors}{\emph{Icarus} Guide for Authors} and an \href{https://www.hou.usra.edu/meetings/sbagjan2025/presentations/Thursday/1030_Gifford.pdf}{editorial presentation} informed the single-column refereeing layout. Both versions use author--year citations and vector graphics. The refereeing copy has line numbers. The reading copy omits line numbers. The \href{https://journals.aas.org/planetary-science-journal/}{AAS journal site} and the \href{https://academic.oup.com/mnras/pages/General_Instructions}{MNRAS author instructions} describe the alternative venues.
+
+\section*{C. AI tools and prompts}
+Kimi proposed successive plans, ran early computations, and supplied interpretations. OpenAI Codex reviewed the implementation, reproduced the pilot, completed the local CPU runs, checked results and references, and drafted and typeset the manuscript. The project correspondence identifies these tools by name. The final editorial audit used GPT-6 in Codex. Model versions for the earlier sessions were not recorded consistently. LightGBM is the statistical predictor trained in the experiment. It has a different role from either writing and coding assistant.
+
+The prompt record preserves the author's wording from the available exchange. Several questions followed quotations of Kimi's output. Separate Kimi sessions are represented through the material relayed in that exchange. The review prompts led to the window audit in D1. The CPU-experiment prompt specified the new endpoint in D2 and the intermediate leads in D3. The questions about the field-coverage plot led to the observational comparison in D4.
+
+\section*{D. Iteration and research decisions}
+\textbf{1. Reconstructing the observations used in each fit.}
+The pipeline used in Kimi's early runs reconstructed observations from a window's mean time and span. When the author requested an independent review, a replay showed that this could select different observations from the orbit fit. The revised pipeline stored the actual indices. On all 20,416 common test rows with spans below 20 days, the old features differed from the aligned features. In 54 rows they included an observation after the cutoff. Holding labels and split fixed, alignment raised test $R^2$ for error magnitude from 0.557 to 0.585 (the \texttt{paired\_feature\_repair} entry in \texttt{ml\_window\_v5c.json}). The full rerun also changed the long-arc solver. Only the controlled comparison could attribute the gain to feature alignment. The position study carried this check forward by replaying the selected observations.
+
+\textbf{2. Choosing an endpoint that matches the question.}
+A successful model predicted the logarithm of the typical error in an orbit family, with $R^2=0.842$ on its test set. The author asked whether the method actually pointed closer to the asteroid. A comparison using the same candidate family showed why the distinction mattered. For a seven-day lead, the main-belt filter reduced the typical candidate error on 94 of 96 objects. A predetermined representative member improved on 46, worsened on 49, and tied on one. Knowing that the family had improved did not supply the signed displacement needed to move the pointing. The author requested a new CPU experiment that learned the two components of this displacement. That decision changed the dependent variable and led directly to the paper's abstract, main table, and title.
+
+\textbf{3. Checking a proposed explanation against the available cases.}
+The initial interpretation suggested an exact day at which orbit fitting would overtake extrapolation. Adding intermediate observations exposed a selection effect: only 43 of 96 independent asteroids had usable data at all four leads. On those same 43, the two-body fit won on 17 at seven days and 32 at fourteen. At thirty days the learned correction improved 27 individual forecasts, although its marginal median was larger than the two-body median. The paper reports the observed change in majority preference between the first two dates and retains the more ambiguous complete-case result. It also limits physical interpretation to predictability of the position residual. The experiment did not identify a unique dynamical source of that residual.
+
+\clearpage
+\textbf{4. Translating pointing accuracy into an observing decision.}
+I asked whether the counts of asteroids entering and leaving the field deserved a plot and a separate interpretation. The original coverage curves showed how many positions fell inside each radius but could not show which objects changed status. We paired the forecasts asteroid by asteroid at the same follow-up epoch. With a 5 arcmin radius near seven days, moving from the two-body pointing to the learned pointing brought 50 in and moved one out. A stronger control was to fix a single blend weight using training objects alone. Relative to that pointing, 20 entered and two left. Figure~3(c) shows these 96 objects. Section~5.3 also reports the same comparison in the 745-object internal test set, where 191 entered and 18 left. Both comparisons use the same illustrative radius. The choice of words matters: the archive records a position for every object counted here, whereas an estimate of detection yield would have to include unsuccessful visits. The separate input-station check in Section~4.4 likewise specifies exactly what was withheld: tracklets from 703 and G96 during model fitting and selection.
+
+I chose one further test aimed at the same observing decision. Could a classical orbit family do better by placing the exposure where it covered the most predicted directions? Codex recorded the radius, candidate centres, weights and tie rules before scoring this comparison. Kimi's implementation had access to the reference results, so I treated its agreement as a reproduction. A separate all-pairs enumeration recovered the selected member for all 841 tracklets. On the 96 independent objects the family field covered 23 positions and the fixed blend covered 61. Keeping both in Fig.~3(c) shows the gain over the strongest simple alternative as well as over the strategy designed for this field size.
+
+\section*{Prompt record}
+\small
+\setlist[enumerate]{leftmargin=1.7em,topsep=2pt,itemsep=1pt,parsep=1pt,partopsep=0pt}
+\textbf{Problem definition and pilot}
+\begin{enumerate}
+\item 知不知道在做什么？先看一下文档，kimi还留了一份方案；你看看有没有可行性，以及你觉得是否应该按着这个方向做？
+\item 我们要解决的问题是这个吗？我其实也没太清楚？我怎么记得一开始是说，如何通过短时观测数据，预测轨迹？我记得好像是这个？
+\item 也就是你想先做一个尝试是吧？
+\item 关键我觉得这个数据类型是时序的，我觉得Transformer应该会比较有潜力。感觉其实之后也可以尝试，因为我有Colab pro，是能拿到G4显卡的
+\item 那就先做一轮小规模试验吧，用几十颗小行星跑通从短弧观测预测未来位置的流程，看看误差到底有多大。
+\item 没懂什么意思？这个结果说明什么？有意义吗？
+\end{enumerate}
+\textbf{Reviewing the agent runs}
+\begin{enumerate}
+\item 你觉得kimi做的对吗？
+\item kimi做了实验，分析一下对吗？以及实验做得有意义吗？
+\item KIMI说的对吗？以及他打算做的方案对吗？ 你觉得这些能写论文吗？还是有点不太够？
+\item kimi做得对吗？你觉得呢？
+\item 现在是不是好一些了？
+\item kimi好像执行总是会有问题，要不你来做吧
+\end{enumerate}
+\textbf{Changing the prediction target}
+\begin{enumerate}
+\item 哪是使用的ML的方法更好吗？还是怎么样？我们采用的是什么训练方式？树结构？特征是怎么样分的？处理的？最终和传统的经典方法相比有改进吗?
+\item 你觉得呢？
+
+如果要训练的话，我又G4/A100的计算资源，好像也可以用，这样是不是就不用半天了？
+\item 那你直接来跑吧，先用本地 CPU 做位置修正实验，看看只给单晚 3 条观测，7 天和 30 天后 ML 修正、二体定轨和线性外推到底哪个更准。14、21 天的配对也一起补一下，Transformer 等这轮结果出来再说，先不急
+\end{enumerate}
+\textbf{Interpreting and writing}
+\begin{enumerate}
+\item 你觉得呢？你认为KIMI的判断正确吗？以及就算做的话，格式、行文什么的有哪些地方要注意？
+\item 这是什么评分？我这样才只能拿17分吗？
+\item 还有尤其是表格，图像要符合论文格式，一般都是latex吧？然后结构和部分要严谨，符合论文发表要求，然后每一部分论述清楚，语言要严谨，感觉句法也不要太呆板，必须达到能发表的表述水准。引用也要注意符合格式。
+
+最后，如果是这个标题的话，感觉看不出我们的主要成果啊，就是通过机器学习的方式辅助？还是怎么样的？
+\item 那你按老师这份 25 分的评分表，认真审一遍现在的论文和 research note，逐项说说大概能拿多少分、哪里最容易扣分。尤其看看创新点有没有讲清楚，图表、引用和英文行文有没有问题，能改的直接改。
+
+其次，这个左边每一行都有序号是正常的吗？你是按照哪个期刊标准去弄的？还有公式的符号是对的吗？就是（1）的atan ？还有全文就两个公式够吗？以及按论文的模板的话，不会有PHYS1002和Student ID 这种东西啊？还有标题感觉很生硬啊？这显然不是一个好论文应该有的标题吧？而且是不是也应该介绍我们machine learning的模型大概是什么样的？是不是来个流程图什么的？我不确定需不需要啊？
+
+你先回答一下这些问题
+\end{enumerate}
+\textbf{Field coverage and its observational meaning}
+\begin{enumerate}
+\item 这些不需要有数据的图片吗？不需要plot吗？
+\item 这一点是不是还可以上升到作为价值单独谈一谈？
+\item 等等，所以说，从审稿人的角度讲，你觉得做哪个更好？更符合我的文章，更具有价值，更有概率有更漂亮结果，我就打算再做一个
+\end{enumerate}
+\setlength{\bibsep}{2pt}
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\end{document}

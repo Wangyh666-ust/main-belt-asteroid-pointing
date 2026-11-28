@@ -1,0 +1,234 @@
+\documentclass[preprint,11pt,authoryear]{elsarticle}
+\usepackage{amsmath,amssymb,booktabs,geometry,graphicx,lineno,microtype}
+\usepackage[hidelinks]{hyperref}
+\geometry{a4paper,left=28mm,right=25mm,top=24mm,bottom=25mm}
+\biboptions{round,sort}
+\input{author}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+\def\@oddfoot{\hfil\thepage\hfil}
+\let\@evenfoot\@oddfoot}
+\makeatother
+\begin{document}
+\begin{frontmatter}
+\title{\PaperTitle[\\]}
+\author{\PaperAuthor}
+\address{Department of Mathematics, The Hong Kong University of Science and Technology,\\
+Clear Water Bay, Kowloon, Hong Kong, China}
+\begin{abstract}
+Three optical measurements in one night constrain an asteroid's apparent motion but leave its distance poorly determined. We tested whether a learned correction to a two-body orbit fit improves a single prediction of sky position. Gradient-boosted trees estimated eastward and northward offsets from the fitted ephemeris using the tracklet, the observing geometry, and the disagreement between the orbit fit and a linear extrapolation. All methods predicted a direction for the same follow-up station and epoch. On 96 held-out main-belt asteroids with a median observed arc of 21.4 minutes, the median seven-day error was 5.20 arcmin for linear extrapolation, 6.17 arcmin for the two-body fit, and 2.38 arcmin after correction. The correction improved 88 of the 96 orbit-based forecasts and outperformed a training-selected blend of the classical directions for 70 of 96 objects. At 30 days the corresponding medians were 93.93, 20.18, and 17.78 arcmin, with improvements for 63 objects. A separate test set of 745 asteroids reproduced the larger relative gain at seven days. For these well-followed main-belt objects, a learned offset from the fitted ephemeris substantially improved week-ahead pointing. The smaller gain at one month depended more strongly on which objects had follow-up.
+\end{abstract}
+\begin{keyword}
+Asteroids \sep Astrometry \sep Orbit determination \sep Ephemerides \sep Machine learning
+\end{keyword}
+\end{frontmatter}
+\ifdefined\JournalReview\linenumbers\fi
+
+\section{Introduction}
+Three detections over twenty minutes can establish that a source is moving. Where should a telescope point to find it a week later? A straight line fitted to the three directions gives one answer. A heliocentric orbit fit gives another by accounting for solar gravity and the observer's displacement. Both can agree closely with the initial measurements yet put the telescope on different parts of the sky. A later observation provides a direct test of each pointing.
+
+The ambiguity has a geometric origin. Over a sufficiently short arc, directions and their first time derivatives account for much of the information in optical astrometry. The observer--asteroid distance and its rate of change can vary substantially while the apparent direction and motion remain nearly fixed \citep{milani2004}. A change in the adopted distance changes the predicted parallax as the Earth moves. An error in angular velocity also grows as the forecast is extended. Small residuals on the observed arc therefore provide limited guidance in choosing between forecasts. Three measurements provide six angular coordinates, but counting coordinates alone says little about the conditioning of an orbit fit.
+
+Previous studies have made productive use of the family of orbits consistent with a short arc. \citet{virtanen2001} sampled orbital distributions for poorly observed asteroids and examined their use for recovery and linkage. Systematic ranging scans the weakly constrained range and range rate, fitting the better constrained angular variables at each point \citep{farnocchia2015}. Using a triangulated admissible region, \citet{espitia2021} propagated arcs of 25 minutes to two hours over intervals of 1--47 days and evaluated the resulting search regions for individual asteroids. A region can support a search even when its representative orbit gives an inaccurate central pointing. To compare forecasts intended for one pointing, a rule for choosing the direction must precede inspection of the future observation.
+
+Learned corrections to orbit predictions have precedents. \citet{peng2018} improved predictions for simulated Earth-orbiting objects by learning systematic orbit errors. Using published Starlink ephemerides, \citet{elkouba2024} trained a time-delay neural network to predict errors in satellite orbits propagated with SGP4. For asteroids, a recent preprint by \citet{geroni2026} used three angular observations of near-Earth objects to infer geocentric range and range rate and tested the dynamical admissibility of the inferred states. Our input consists of three directions and a main-belt population prior, with no direct measurement of distance. We learn the orbit fit's signed error on the sky from other asteroids and test the corrected pointing against later astrometry. This lets us measure an improvement in ephemeris accuracy even when the distance remains poorly constrained.
+
+We ask how much a learned correction reduces the error of a single forecast, and how that gain changes between a week and a month. The three competing predictions are a linear extrapolation, a main-belt-constrained two-body fit, and the corrected fit. All see the same three observations of a given object. The primary comparisons use later measured positions near 7 and 30 days. Intermediate observations near 14 and 21 days let us examine how the balance changes with lead time. We also keep a fixed set of asteroids across the four leads to distinguish changes in performance from changes in the objects available for scoring.
+
+\section{Astrometry and evaluation samples}
+\subsection{A tracklet and its follow-up observation}
+We used archived optical astrometry from the Minor Planet Center \citep{mpc}. The underlying catalogue consists of numbered main-belt candidates selected in semimajor axis ($1.8$--$3.6$ au), eccentricity ($e<0.5$), and inclination ($i<35^\circ$). The position experiment additionally required perihelion distance $q\geq1.3$ au. Catalogue elements defined the sample. Individual catalogue elements were excluded from both the orbit fit and the learned predictors. This separation matters in a retrospective experiment on objects for which long-arc solutions already exist.
+
+We retained CCD observations from stations with known coordinates between 2017 January 2 and 2025 December 31, ordered them by time, and kept one record per epoch. For each object the original observing-window rule selected the earliest eligible end time. Within the preceding four hours we selected the first same-station observation, the observation nearest the midpoint among the remaining earlier visits, and the final observation. At least ten minutes had to separate the first and last measurements. Throughout this paper, a \emph{tracklet} refers to these three measurements. The median span was 24.2 minutes among the successful training objects and 21.4 minutes in the independent evaluation sample. The latter sample's interquartile range was 15.3--31.0 minutes.
+
+The observing-window rule was inherited from an experiment that also compared week-long and fortnight-long input arcs. It required enough preceding observations to form both arcs and usable follow-up near 7 and 30 days. Those additional directions played no part in the single-night forecasts. Their availability did affect which windows entered the study. The earliest-window rule concentrated the input tracklets near the beginning of the archive. In the independent batch, 46 were drawn from 2017, 31 from 2018, 15 from 2019 and four from 2020. The latest input year in either the training group or the internal test group was 2021. Thus the experiment emulates giving a predictor three observations of an object with a well-sampled archive. A newly discovered source with no subsequent detection could not have qualified for this retrospective comparison.
+
+At each nominal lead we used the eligible observation closest to the requested date. The allowed departure was two days at 7, 14, and 21 days and five days at 30 days. Lead time always begins at the last input observation. The actual forecast epoch and observing station were supplied to each method as they would be for a specified follow-up exposure. The measured direction at that epoch was withheld. In the independent sample the median actual leads were 7.00, 14.03, 20.94, and 29.96 days. A missing observation at either intermediate date removes an object only from that comparison and from the fixed four-date subset.
+
+\subsection{Separation by asteroid}
+We reserved 48 development asteroids from an initial pilot. Seven overlapped a catalogue batch of 3,000 objects and were removed before the remaining 2,993 were divided by asteroid into a training group (2,245) and an internal test group (748). Within the training group, one object fell outside the perihelion cut and four lacked a qualifying window. This left 2,240 usable tracklets at the two primary leads. The internal test group lost one object to the population cut, one to window eligibility, and one to the orbit fit's residual criterion. All primary results for this group therefore compare the same 745 objects.
+
+For the second sample we shuffled the remaining eligible catalogue identifiers outside the original batch and pilot with seed 20261128. The first 96 candidates inspected all had cached observations and met the observing-window requirements. Its membership and primary evaluation observations were fixed before training the position correction. Classical forecasts for this sample had already been examined in the preceding study. The term \emph{independent} describes its separation by object from training and development. The instruments, archive, and selection rule are shared. The 48 pilot objects serve as reproducibility checks and do not enter either set of test statistics reported in Table~\ref{tab:results}.
+
+\section{Forecasts and scoring}
+\subsection{Classical point forecasts}
+We first express each input direction in the tangent plane at the final line of sight using a gnomonic projection. Independent first-degree fits in the two coordinates give the position at the requested time. Mapping that position back to a unit vector gives the linear forecast. This construction handles a crossing of zero right ascension and uses all three measurements. It extrapolates apparent motion without an explicit parallax correction for the follow-up station.
+
+For the dynamical forecast we fit a heliocentric state in local angular coordinates, their rates, the topocentric range, and its rate at the last observation. Solar gravity governs subsequent motion. We used daily Earth vectors from JPL Horizons, cubic interpolation, and a station displacement to specify the observer at each epoch \citep{horizons}. The direction calculation accounts for light travel time. A bounded nonlinear least-squares fit starts from several trial ranges and radial velocities. Penalties discourage solutions outside the main-belt element range, with additional weak regularization toward $a=2.65$ au and $e=0.15$. Among acceptable converged solutions we select the lowest-cost fit and require an in-arc angular root-mean-square residual of at most 3 arcsec. The three observations supply six angular coordinates for a fit with six state parameters and a population prior. The 3 arcsec cutoff rejects poor fits to the measured directions. Several orbits can pass it and still give different future pointings. The solver weights the six sky residual components equally in arcseconds. It searches six starting ranges between 0.65 and 3.1 au and five initial range rates per range, then refines the three best starting states from distinct range trials. The allowed topocentric range is 0.25--4 au and the range-rate bound is $\pm0.03$ au/day. The fit and the learned correction therefore both have access to population information, through the orbit prior and the training archive, respectively.
+
+\subsection{Learning an angular correction}\label{sec:model}
+Let $\boldsymbol u$ denote the unit direction of the two-body forecast and $\boldsymbol v$ the direction measured at follow-up. Their angular separation is
+\begin{equation}
+\theta(\boldsymbol u,\boldsymbol v)=
+\operatorname{atan2}\!\left(\|\boldsymbol u\times\boldsymbol v\|,
+                             \boldsymbol u\cdot\boldsymbol v\right).
+\label{eq:sep}
+\end{equation}
+Here $\operatorname{atan2}(s,c)$ returns the angle in radians from its sine and cosine, using the sign of $c$ to distinguish acute and obtuse separations. At $\boldsymbol u$ let $\boldsymbol e_E$ and $\boldsymbol e_N$ be unit vectors pointing east and north. Write $\boldsymbol p=(\boldsymbol v\cdot\boldsymbol e_E,\boldsymbol v\cdot\boldsymbol e_N)$ and let $h$ be the actual lead in days. With $K=648\,000/\pi$ arcsec per radian, the training target is
+\begin{equation}
+\boldsymbol y=\frac{K\,\theta}{h}\frac{\boldsymbol p}{\|\boldsymbol p\|},
+\label{eq:target}
+\end{equation}
+in arcsec per day. The target is zero for coincident directions. Antipodal directions would have no unique shortest displacement. At prediction time the regressors supply $\widehat{\boldsymbol y}$. With correction multiplier $s$, set $(\delta_E,\delta_N)=sh\,\widehat{\boldsymbol y}/K$ in radians and $d=(\delta_E^2+\delta_N^2)^{1/2}$. The corrected pointing follows by moving a distance $d$ along the corresponding great circle, taking $\sin d/d=1$ at zero,
+\begin{equation}
+\widehat{\boldsymbol v}=\cos d\,\boldsymbol u+
+\frac{\sin d}{d}\bigl(\delta_E\boldsymbol e_E+\delta_N\boldsymbol e_N\bigr).
+\label{eq:point}
+\end{equation}
+
+The input vector has 27 components. The three observation times determine the span and the middle observation's fractional position within it. The measured directions supply the apparent motion and the middle point's departure from uniform motion between the endpoints. Other inputs describe the last sightline, solar and station geometry, observer velocity and displacement, and the training-arc fit residual. Finally, the model receives the predicted two-body displacement and the signed difference between the linear and two-body directions. That difference is available before the follow-up exposure. It conveys how strongly the adopted orbit departs from a straight-line prediction in this particular geometry. No measured follow-up coordinate, object identifier, or catalogue orbit element enters the feature vector.
+
+We fitted two gradient-boosted tree ensembles at each nominal lead, one for each component of the displacement (Fig.~\ref{fig:workflow}). Each tree partitions the 27 features by threshold splits and adds a correction to the sum of the preceding tree outputs. LightGBM fitted the trees sequentially to minimize absolute error on each axis \citep{ke2017}. The training sets at 7, 14, 21, and 30 days contained 2,240, 1,493, 1,722, and 2,240 asteroids, respectively, with one row per asteroid at each lead.
+
+Four-fold validation within each training set selected the maximum number of leaves per tree (7 or 15), boosting rounds (80 or 200), and correction multiplier (0, 0.5, or 1). We chose the combination with the lowest median spherical error of the out-of-fold pointings. A zero multiplier allowed validation to retain the original orbit fit. Every lead selected 200 rounds and a multiplier of one. The selected leaf limit was seven through 21 days and fifteen at 30 days. We refitted the selected models on all eligible training asteroids at each lead.
+
+
+
+Two supplementary controls were specified after examining the primary results. First, for each lead we interpolated along the shorter great-circle arc from the two-body direction ($w=0$) to the linear direction ($w=1$). We chose one common weight from $0,0.025,\ldots,1$ by minimizing the median angular error on the original training asteroids and froze it for both evaluation samples. Second, we excluded training tracklets from stations 703 and G96 and repeated the entire four-fold model selection and fitting procedure on the remaining objects. At 7 and 30 days we scored only test tracklets from those two stations. Appendix~\ref{app:controls} gives the settings and both sets of paired comparisons.
+
+\subsection{Paired comparisons}\label{sec:paired}
+Each method returns one direction for the same object, station, and epoch. We apply Eq.~\eqref{eq:sep} to that direction and the later measurement. Throughout the results, the median error of a method refers to the median over asteroids within one sample and lead. A second statistic, the paired gain, subtracts the corrected error from the uncorrected error for each asteroid \emph{before} taking the median. It answers how much an individual forecast typically improves. Since a correction can change the ordering of objects by error, subtracting the two marginal medians can give a different answer.
+
+We report counts of individual improvements alongside errors in arcminutes. Percentile intervals for the median paired gain use 10,000 bootstrap resamples of asteroids, independently at each lead. Exact two-sided sign tests use the number of positive gains among non-ties, with a tie tolerance of $10^{-6}$ arcsec. The intervals and tests are pointwise. Astrometric errors can be correlated within an observing station and night \citep{veres2017}. For the primary week-ahead comparison we therefore also resampled groups defined by the input station and the UTC date of the final tracklet observation. Each of 10,000 bootstrap replicates sampled the original number of groups with replacement and retained every asteroid in each sampled group. The intervals condition on the fitted models and the archive selection. A common-object analysis restricts each lead to asteroids successfully scored at all four dates. All comparisons retain the original pairing between predictors and follow-up observations.
+
+For an exploratory seven-day comparison, we also let the orbit family choose the centre of a single circular field of radius 5 arcmin. We fixed the rule after examining the original forecasts and before scoring the new centres. From the same tracklet we sampled topocentric range and range rate on the existing $60\times40$ production grid, retained admissible solutions with $1.8\leq a\leq3.6$ au, and propagated them to the follow-up station and epoch. Each member direction was a possible centre. We chose the one enclosing the most members, counting each grid point once. When centres tied, we selected the one with the smallest mean squared chord distance to the members inside its field. This resolved all 436 count ties on the main grid. We saved the centres before scoring. Coverage differences use 10,000 paired bootstrap resamples of asteroids. We repeated the calculation on a $90\times60$ grid for the 96 independent objects.
+
+OpenAI Codex assisted with the Python plotting code. For the final figure audit we used GPT-6 in Codex to check the plots against the archived directions. Matplotlib renders the individual measurements, empirical distributions and paired summaries from the numerical files supplied with the paper.
+
+\section{Results}
+\subsection{One week after the tracklet}
+On the 96 independent objects, a line fitted to the three observed positions gave a median seven-day error of 5.20 arcmin. The two-body fit gave 6.17 arcmin and was closer to the measurement for 37 of the 96 objects. Its error distribution nevertheless had a shorter upper tail than that of extrapolation. The 90th percentiles were 11.31 and 12.62 arcmin, respectively. Thus even at one week the choice of classical predictor depends partly on whether typical errors or large misses matter most.
+
+\begin{table}[htbp]
+\centering
+\caption{Pointing errors and paired wins for the three forecasts.}\label{tab:results}
+\small\setlength{\tabcolsep}{4.1pt}
+\input{results_rows}
+\par\smallskip\begin{minipage}{.94\linewidth}\footnotesize
+$N$ is the number of distinct asteroids with all three forecasts and a follow-up measurement. Actual lead is the median time since the final input. Each win compares two predictions for the same asteroid at the same epoch.
+\end{minipage}
+\end{table}
+
+Adding the learned offset brought the median to 2.38 arcmin, a 61\% reduction from the two-body median. The corrected direction was closer to the measurement than the two-body forecast for 88 of 96 objects (Fig.~\ref{fig:scatter}a) and closer than the linear forecast for 74. The objectwise median gain over the fit was 4.13 arcmin (95\% interval 3.17--4.65). The 96 tracklets occupied 87 station--date groups. Resampling these groups gave an interval of 3.17--4.65 arcmin for the same median gain, to the precision reported here. The corrected 90th percentile fell to 7.58 arcmin. In the larger internal test set, which had played no role in selecting the trees, the corresponding medians were 6.51 and 2.47 arcmin for the dynamical and corrected forecasts. The correction improved 651 of 745 predictions. The similar effect sizes in the two samples are more informative about week-ahead accuracy than the significance level attainable with the larger sample alone.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{paired_errors.pdf}
+\caption{Effect of the learned correction on individual pointings near 7 and 30 days. Each panel contains one point per asteroid for the same 96 held-out objects. Filled circles below the equality line indicate smaller errors after correction. Open circles above it indicate larger errors. Both panels use identical logarithmic scales on both axes. Plotted from archived results with AI-assisted Python code.}\label{fig:scatter}
+\end{figure}
+
+\subsection{Between one week and one month}
+By 14 days the ordering of the two classical medians had reversed. On the 57 independent asteroids with an observation near that date, the two-body fit reduced the median from 20.86 to 11.29 arcmin relative to the line. The corrected fit gave 6.40 arcmin. At 21 days the corresponding medians were 47.33, 15.33, and 10.69 arcmin for 72 objects. The changes between these rows combine the effect of elapsed time with changes in which objects had observable counterparts at each date.
+
+Figure~\ref{fig:paired}a isolates the first effect as far as the archive permits. Among the same 43 independent objects at all four dates, the two-body fit beat linear extrapolation for 17, 32, 37, and 40 objects at 7, 14, 21, and 30 days. A majority therefore favoured the line at the first sampled lead and the orbit fit by the second. The 382 internal-test objects with all four dates showed the same change (173 to 283 wins between 7 and 14 days). These data bracket the change in the majority preference for the two samples. The four observing dates cannot identify a unique crossover day, and the counts allow different objects to change preference at different times.
+
+\begin{figure}[tbp]
+\centering\includegraphics[width=\linewidth]{paired_gains.pdf}
+\caption{Dependence on lead time and follow-up availability. (a) Median pointing error for the 43 independent asteroids scored at every lead. Lines connect the four sampled leads. The classical medians change order between the 7- and 14-day bins. (b) Median objectwise gain of the corrected forecast over the two-body fit in the independent sample. Positive values favour correction. Whiskers are pointwise 95\% bootstrap intervals. Symbols are offset horizontally for legibility. The all-available counts are 96, 57, 72, and 96 in order of increasing lead. Plotted from archived results with AI-assisted Python code.}\label{fig:paired}
+\end{figure}
+
+\subsection{Thirty-day gains and their limits}
+Over a month the linear forecast accumulated much larger errors. Its median of 93.93 arcmin on the independent sample exceeded the two-body value of 20.18 arcmin by a factor of 4.65. The orbit fit was closer for 90 of 96 objects. At this lead the stronger classical forecast therefore already captured much of the gain available over linear motion. Adding the learned correction reduced the median to 17.78 arcmin, a further 12\%. It improved 63 of 96 individual orbit-based pointings (Fig.~\ref{fig:scatter}b, two-sided sign test, $p=0.0029$). The median paired gain was 6.18 arcmin, with a 95\% interval of 2.15--11.87. Its positive absolute value and the smaller \emph{relative} reduction at 30 days are compatible because the error scale itself has grown. In the internal test set the reduction in marginal medians was from 25.35 to 18.69 arcmin, with 516 improvements among 745 objects.
+
+The complete-case subset illustrates the uncertainty behind the monthly result. Among 43 objects with all four leads, the two-body and corrected medians at 30 days were 19.16 and 20.78 arcmin, respectively. The correction still improved 27 of those objects, with a median paired gain of 4.95 arcmin. Ranking the errors separately for each method can place different asteroids at the median, whereas each paired gain compares two forecasts for the same asteroid. The interval for the paired gain crossed zero ($-2.06$ to 12.59 arcmin; Fig.~\ref{fig:paired}b). The data support a monthly benefit on the full independent sample but leave appreciable uncertainty about its size in smaller subsets selected for follow-up availability.
+
+\subsection{Comparison with a fixed blend and transfer to held-out input stations}
+At seven days the training-selected blend gave 45\% weight to the linear direction and had a median error of 3.83 arcmin on the independent sample. An equal-weight midpoint gave 3.39 arcmin. Thus even a simple blend recovered much of the difference between the two-body and corrected medians. The learned correction still beat the training-selected blend on 70 of 96 asteroids. Its median paired gain was 0.82 arcmin (pointwise 95\% interval 0.63--1.07). By 30 days the corresponding win count was 56 of 96, and the interval included zero (Table~\ref{tab:blend}). Across the four sampled leads the selected linear weight declined from 0.45 to 0.125.
+
+Excluding the two input stations left 1,670 of the 2,240 primary-lead training asteroids. On the 34 independent objects with tracklets from those stations, the seven-day median was 5.86 arcmin for the orbit fit, 2.46 for the frozen original model and 1.99 for the refitted model. The refit improved 31 of the 34 two-body pointings. It beat the original model on only 13 of 34, so the smaller marginal median gives little evidence that omitting these stations improves the model itself. The internal test subset also retained a week-ahead benefit (166 of 200 wins over the two-body fit). At 30 days the independent refit improved 24 of 34 orbit-based pointings. The station restriction applies to the three input observations. Follow-up measurements from those stations remained eligible in training (Table~\ref{tab:stations}).
+
+\section{Discussion}
+\subsection{What the correction can learn}
+At seven days the two-body fit had a larger median error than linear extrapolation in both evaluation samples. Yet it provided a useful reference direction. The three measurements, interpreted in their observing geometry, supported a substantially more accurate corrected pointing. The gain concerns the direction in which the observer should look. We did not test whether the correction improves the inferred distance, orbital elements, or a state vector capable of propagation to arbitrary dates. Each horizon was trained separately, and the four corrected directions need not lie on a single Keplerian orbit.
+
+Several effects could contribute. The range favoured by a population prior can be systematically high or low for particular apparent motions. The outward propagation of that error depends on the direction and displacement of the observer. Meanwhile, the direction of disagreement between the two classical forecasts supplies the trees with a signed indication of how the assumed orbit bends away from the observed motion. All these quantities can affect a pointing without producing an obvious residual during a twenty-minute fit. To test how much information the disagreement alone carries, we repeated the seven-day fit with just the signed east and north components of linear minus two-body pointing, each divided by actual lead. We used the original training split, targets and validation grid. This exploratory model selected seven leaves, 80 rounds and a multiplier of one. It achieved a median of 2.63 arcmin on the 96 independent asteroids, compared with 2.38 for the full model. The full model won on 51 of 96. Its median paired gain was 0.06 arcmin (95\% interval $-0.07$ to 0.24). On the 745 internal-test objects the full model won on 493 and the corresponding gain was 0.25 arcmin (0.19--0.31). Much of the week-ahead improvement is thus attainable using only a quantity already computed from the two classical forecasts. The incremental value of the other 25 inputs was clearer in the larger test set. These comparisons do not identify the physical cause of the residual.
+
+\subsection{A direction, an orbit family, and a search field}
+A family of candidate ephemerides can describe a search area \citep{milani2004,espitia2021}. Among the 96 independent week-ahead cases, filtering the family by main-belt semimajor axis reduced the median candidate error for 94 objects. When a single member was selected in advance by proximity to the family's median semimajor axis and eccentricity, filtering improved 46 pointings, worsened 49, and left one unchanged. The selection rule minimizes Euclidean distance in $(a,e)$ after scaling each coordinate by its family median. Rescoring the archived representative directions at the same epochs gave seven-day median errors of 11.85 arcmin before and 12.07 after filtering, compared with 2.38 for the learned pointing. At 30 days the corresponding values were 145.22, 106.97 and 17.78 arcmin. The field-centre rule in Section~\ref{sec:paired} instead counts neighbours on the sky. Its choice depends on the sampling density of the grid. A posterior-probability optimum would require explicit weights and a search over allowed field centres.
+
+\subsection{What changes in a single follow-up field?}
+With one exposure per asteroid, how often does changing its centre bring the target into view? Figure~\ref{fig:field}a,b shows geometric coverage across field radii. At the illustrative 5 arcmin radius, 44 of 96 week-ahead positions fell inside the field centred on the linear forecast, 30 on the two-body forecast and 79 on the corrected forecast.
+
+Moving the centre from the two-body forecast to the corrected forecast brought 50 positions into the field and moved one out (Fig.~\ref{fig:field}c). This gives a net gain of 49 objects, or 51.0 percentage points (95\% paired bootstrap interval 40.6--61.5). Relative to linear extrapolation, 36 entered and one left. The training-selected blend covered 61 objects. Switching to the learned pointing brought 20 in and moved two out, a gain of 18.8 percentage points (95\% interval 10.4--28.1). In the 745-object internal test set, the fixed blend covered 424 and the learned pointing covered 597 at the same lead and radius. With 191 entering and 18 leaving, the net gain was 23.2 percentage points (95\% paired bootstrap interval 19.9--26.7).
+
+All 841 tracklets yielded an orbit-family centre. In the independent sample its median error was 6.75 arcmin, compared with 12.07 arcmin for the representative chosen in orbital-element space and 2.38 arcmin for the learned pointing. The family centre covered 23 of 96 positions. Switching to the learned pointing brought 58 in and moved two out (Fig.~\ref{fig:field}c), a net gain of 58.3 percentage points (95\% interval 47.9--68.8). In the internal test set the corresponding counts were 242 and 597 of 745, with 382 entering and 27 leaving (net gain 47.7 points, 95\% interval 43.6--51.7). Refining the grid changed the coverage status of two independent objects, bringing the family count to 25 of 96. The median centre shift was 0.24 arcmin. The fixed blend was the strongest coverage baseline in both samples.
+
+At 30 days the same radius contained only zero, one and three positions for the linear, two-body and corrected forecasts, respectively. Field size matters when comparing recovery studies. For example, \citet{espitia2021} examined a $95'\times72'$ rectangular field placed near a concentration of candidate ephemerides. Here each count measures geometric coverage conditional on a known follow-up position. Measuring detection yield would require the actual detector footprint, limiting magnitude and outcome of every attempted exposure, including non-detections.
+
+\begin{figure}[!tb]
+\centering\includegraphics[width=\linewidth]{field_coverage.pdf}
+\caption{Geometric coverage for the 96 independent asteroids. (a,b) Fraction inside a circular field near 7 and 30 days. The vertical line marks a radius of 5 arcmin. (c) Positions entering (right) or leaving (left) when the field is centred on the learned forecast instead of the indicated baseline. All four rows use the same 96 week-ahead positions and the same radius. The orbit-family centre maximizes the enclosed grid-member count among member directions. The fixed blend assigns a weight of 0.45 to linear extrapolation.}\label{fig:field}
+\end{figure}
+
+\subsection{Transfer and reproducibility}
+The object split tests prediction for other numbered main-belt candidates that meet the same archive criteria. The station control changes one specific condition: tracklets from 703 and G96 are absent during fitting and validation, and those stations supply the test inputs. The labels still come from the shared follow-up network. Both results condition on a measured counterpart at the requested epoch and on enough surrounding visits to qualify for the archive sample. Inferring the recovery fraction among newly detected sources would additionally require observations of attempted revisits, including non-detections. The principal comparisons address accuracy given a successful two-body fit. The one internal-test object rejected by the residual threshold would still admit linear extrapolation, which matters when considering an operational fallback.
+
+We made two independent numerical checks. First, replaying the two classical forecasts at 288 archived object--epoch pairs (48 pilot and 96 independent objects at two leads) reproduced their measured angular errors to within $3.0\times10^{-10}$ arcsec. Second, reloading the trained models and rescoring the 3,031 three-method comparisons with a haversine angle formula gave a maximum numerical discrepancy below $3\times10^{-10}$ arcsec. These small discrepancies measure reproducibility of the calculations. The forecast errors against the sky are those reported in Table~\ref{tab:results}, many orders of magnitude larger.
+
+\section{Conclusions}
+For main-belt asteroids observed three times in one night, a learned east--north correction reduced the median seven-day pointing error from 6.17 to 2.38 arcmin in a separate 96-object sample. A 745-object test reproduced the gain. By 14 days a two-body forecast already beat a straight-line extrapolation for most of the objects with measurements at every lead. At 30 days the learned correction still improved the full-sample median, but the 43-object complete-case comparison shows how sensitive that advantage is to sample composition. At one week, 79 of the 96 measured positions fell within 5 arcmin of the learned pointing, compared with 61 for the fixed blend and 23 for the orbit-family field centre. A prospective follow-up programme could test the corresponding detection yield by recording the field footprint, limiting magnitude and outcome of every attempted revisit.
+
+\section*{Data and code availability}
+The Minor Planet Center provides the astrometry and station information, and JPL Horizons supplies the Earth ephemeris. The accompanying project contains the frozen asteroid identifiers, the input observations used at each cutoff, the saved regression models, and the predicted and observed directions. The analysis scripts in the accompanying archive reproduce model fitting, forecast evaluation, and the numerical checks from the supplied tracklets and features. The archive also contains the orbit-family field centres saved before scoring, object-level coverage results and the figure script.
+
+\section*{Declaration of generative AI use}
+Kimi and OpenAI Codex assisted with experimental design, programming, analysis, literature searches, and manuscript drafting. AI-assisted code produced the statistical plots from the archived numerical forecasts. The explanatory workflow was prepared and edited with AI assistance.\ifdefined\JournalReview\else\ The accompanying research note records research decisions and identifies checks on the results and references.\fi
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+\clearpage
+\appendix
+\section{From the orbit fit to the corrected pointing}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{A.\arabic{figure}}
+\renewcommand{\theHfigure}{appendix.A.\arabic{figure}}
+\begin{figure}[htbp]
+\centering\includegraphics[width=155mm]{workflow.pdf}
+\caption{Forecast generation (solid arrows) and supervised training (dashed arrows). The two-body fit supplies the reference direction $\boldsymbol u$. Multiplying the predicted east and north rates by the actual lead $h$ gives the angular offset applied to that direction by Eq.~\eqref{eq:point}. During training the measured follow-up direction sets the target in Eq.~\eqref{eq:target}. For a held-out object that measurement is first used at scoring. The author supplied the AI-assisted drawing and OpenAI Codex assisted with its layout. The original drawing tool and model version were not recorded.}\label{fig:workflow}
+\end{figure}
+\clearpage
+\section{Training settings and supplementary controls}\label{app:controls}
+\setcounter{table}{0}
+\renewcommand{\theHtable}{appendix.B.\arabic{table}}
+The CPU implementation used LightGBM with an absolute-error objective, learning rate 0.04, minimum leaf count 25 and $\ell_2$ regularization coefficient 1. The 27 numerical features entered in their native units without standardization. Each training set was sorted by asteroid number before splitting. Four shuffled folds used seed 20261128. The model used deterministic column-wise training with four CPU threads. The released feature vector is ordered as in \texttt{position\_samples.py}; the accompanying code and model files specify the estimator completely. With the input stations withheld, validation selected 15 leaves, 200 rounds and a correction multiplier of one at both primary leads. Holding the full-data settings fixed instead gave independent medians of 2.30 and 15.07 arcmin at 7 and 30 days.
+
+\begin{table}[htbp]\centering\small
+\caption{Inputs to both regressors, grouped by their source. East and north angular offsets are expressed on the local sky tangent plane.}\label{tab:inputs}
+\begin{tabular}{@{}rlp{.61\linewidth}@{}}\toprule
+Count & Source & Quantities\\\midrule
+4 & Timing and fit & Lead (days), span (minutes), fractional time of the middle visit, in-arc RMS (arcsec).\\
+4 & Tracklet motion & East and north angular rates (arcsec/day) and middle-visit offsets from uniform motion (arcsec).\\
+4 & Sky direction & Equatorial unit vector (three components) and sine of ecliptic latitude.\\
+11 & Observer geometry & Three solar direction components, three observer and two diurnal velocity components (au/day), sine of station latitude, two projected displacement components (au).\\
+4 & Forecast motion & East and north components of linear minus orbital pointing and of orbital motion from the last sightline (arcsec/day).\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Comparison with the training-selected blend. Errors are marginal medians in arcminutes. Gain is the median of the per-asteroid blend error minus the corrected error, with a pointwise 95\% bootstrap interval. Wins count smaller errors after correction.}\label{tab:blend}
+\begin{tabular}{@{}rrrrrrl@{}}\toprule
+Days & $w$ & $N$ & Blend & Corrected & Wins & Gain [95\% interval]\\\midrule
+\multicolumn{7}{@{}l}{\emph{Independent sample}}\\
+7 & 0.45 & 96 & 3.83 & 2.38 & 70 & 0.82 [0.63, 1.07]\\
+14 & 0.25 & 57 & 8.13 & 6.40 & 38 & 1.18 [0.67, 2.48]\\
+21 & 0.175 & 72 & 12.70 & 10.69 & 43 & 1.85 [-0.42, 3.64]\\
+30 & 0.125 & 96 & 20.17 & 17.78 & 56 & 2.90 [-0.34, 5.16]\\
+\multicolumn{7}{@{}l}{\emph{Internal test set}}\\
+7 & 0.45 & 745 & 4.29 & 2.47 & 562 & 1.34 [1.15, 1.58]\\
+14 & 0.25 & 477 & 9.62 & 5.88 & 349 & 2.45 [2.01, 2.90]\\
+21 & 0.175 & 580 & 15.85 & 11.46 & 411 & 3.56 [2.81, 4.11]\\
+30 & 0.125 & 745 & 24.55 & 18.69 & 489 & 4.49 [3.79, 5.62]\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Test tracklets from input stations 703 or G96. Columns give median angular errors in arcminutes and the number of refit wins over the orbit fit. The original model was frozen. Model selection for the refit excluded tracklets from both stations. Among 1,670 retained training targets, 404 follow-up positions at seven days and 413 at thirty days came from these stations.}\label{tab:stations}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Sample & Days & $N$ & Orbit & Original & Refit & Wins\\\midrule
+Independent sample & 7 & 34 & 5.86 & 2.46 & 1.99 & 31\\
+Independent sample & 30 & 34 & 19.82 & 13.63 & 15.07 & 24\\
+Internal test set & 7 & 200 & 6.02 & 2.97 & 2.83 & 166\\
+Internal test set & 30 & 200 & 25.49 & 20.10 & 20.05 & 132\\
+\bottomrule\end{tabular}
+\end{table}
+\end{document}

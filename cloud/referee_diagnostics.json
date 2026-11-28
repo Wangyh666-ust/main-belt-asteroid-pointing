@@ -1,0 +1,297 @@
+{
+  "verification": {
+    "checked": 3031,
+    "max_difference_arcsec": 2.0807829494481038e-10
+  },
+  "reduced_features": [
+    "linear_minus_orbit_east_per_day",
+    "linear_minus_orbit_north_per_day"
+  ],
+  "selection": {
+    "n_train": 2240,
+    "chosen": {
+      "leaves": 7,
+      "rounds": 80,
+      "scale": 1.0,
+      "median": 175.1240937398927
+    },
+    "cv": [
+      {
+        "leaves": 7,
+        "rounds": 80,
+        "scale": 0.0,
+        "median": 376.62745900501784
+      },
+      {
+        "leaves": 7,
+        "rounds": 80,
+        "scale": 0.5,
+        "median": 237.33334137639488
+      },
+      {
+        "leaves": 7,
+        "rounds": 80,
+        "scale": 1.0,
+        "median": 175.1240937398927
+      },
+      {
+        "leaves": 7,
+        "rounds": 200,
+        "scale": 0.0,
+        "median": 376.62745900501784
+      },
+      {
+        "leaves": 7,
+        "rounds": 200,
+        "scale": 0.5,
+        "median": 236.99557849476298
+      },
+      {
+        "leaves": 7,
+        "rounds": 200,
+        "scale": 1.0,
+        "median": 176.4014189745833
+      },
+      {
+        "leaves": 15,
+        "rounds": 80,
+        "scale": 0.0,
+        "median": 376.62745900501784
+      },
+      {
+        "leaves": 15,
+        "rounds": 80,
+        "scale": 0.5,
+        "median": 236.51682224405096
+      },
+      {
+        "leaves": 15,
+        "rounds": 80,
+        "scale": 1.0,
+        "median": 175.62155296472145
+      },
+      {
+        "leaves": 15,
+        "rounds": 200,
+        "scale": 0.0,
+        "median": 376.62745900501784
+      },
+      {
+        "leaves": 15,
+        "rounds": 200,
+        "scale": 0.5,
+        "median": 236.09611681437116
+      },
+      {
+        "leaves": 15,
+        "rounds": 200,
+        "scale": 1.0,
+        "median": 176.77992624480333
+      }
+    ]
+  },
+  "groups": {
+    "independent": {
+      "n": 96,
+      "reduced_arcmin": 2.629134794465283,
+      "full_over_reduced": {
+        "wins": 51,
+        "losses": 45,
+        "ties": 0,
+        "median_gain": 3.8722954452857294,
+        "ci95": [
+          -4.064574864477379,
+          14.676762143485377
+        ],
+        "p": 0.6100682661051776
+      },
+      "input_night_bootstrap": {
+        "blocks": 87,
+        "max_block": 3,
+        "ci95": [
+          190.45071601593338,
+          278.72134864659233
+        ]
+      },
+      "field_vs_orbit": {
+        "base": 30,
+        "corrected": 79,
+        "gained": 50,
+        "lost": 1,
+        "difference": 0.5104166666666666,
+        "ci95": [
+          0.40625,
+          0.6145833333333334
+        ],
+        "p": 4.618527782440651e-14
+      },
+      "field_vs_linear": {
+        "base": 44,
+        "corrected": 79,
+        "gained": 36,
+        "lost": 1,
+        "difference": 0.3645833333333333,
+        "ci95": [
+          0.2604166666666667,
+          0.46875
+        ],
+        "p": 5.529727786779404e-10
+      },
+      "field_vs_blend": {
+        "base": 61,
+        "corrected": 79,
+        "gained": 20,
+        "lost": 2,
+        "difference": 0.1875,
+        "ci95": [
+          0.10416666666666667,
+          0.28125
+        ],
+        "p": 0.00012111663818359375
+      }
+    },
+    "ml_test": {
+      "n": 745,
+      "reduced_arcmin": 2.8896384675272477,
+      "full_over_reduced": {
+        "wins": 493,
+        "losses": 252,
+        "ties": 0,
+        "median_gain": 15.261952917326923,
+        "ci95": [
+          11.27273574131172,
+          18.572505602118355
+        ],
+        "p": 7.252997748768097e-19
+      },
+      "input_night_bootstrap": {
+        "blocks": 417,
+        "max_block": 12,
+        "ci95": [
+          215.24757139350655,
+          254.07124591687554
+        ]
+      },
+      "field_vs_orbit": {
+        "base": 238,
+        "corrected": 597,
+        "gained": 384,
+        "lost": 25,
+        "difference": 0.4818791946308725,
+        "ci95": [
+          0.44161073825503355,
+          0.5208389261744961
+        ],
+        "p": 9.686279135891111e-84
+      },
+      "field_vs_linear": {
+        "base": 287,
+        "corrected": 597,
+        "gained": 335,
+        "lost": 25,
+        "difference": 0.4161073825503356,
+        "ci95": [
+          0.37718120805369126,
+          0.45503355704697984
+        ],
+        "p": 2.0426534278110178e-70
+      },
+      "field_vs_blend": {
+        "base": 424,
+        "corrected": 597,
+        "gained": 191,
+        "lost": 18,
+        "difference": 0.23221476510067113,
+        "ci95": [
+          0.19865771812080538,
+          0.26711409395973157
+        ],
+        "p": 1.141130160726742e-37
+      }
+    }
+  },
+  "input_years": {
+    "ml_train": {
+      "2017": 1355,
+      "2018": 593,
+      "2019": 217,
+      "2020": 67,
+      "2021": 8
+    },
+    "ml_test": {
+      "2017": 456,
+      "2018": 190,
+      "2019": 76,
+      "2020": 18,
+      "2021": 5
+    },
+    "independent": {
+      "2017": 46,
+      "2018": 31,
+      "2019": 15,
+      "2020": 4
+    }
+  },
+  "family": {
+    "7": {
+      "ar_unfiltered": {
+        "median_arcmin": 11.850957062002044,
+        "full_over_family": {
+          "wins": 91,
+          "losses": 5,
+          "ties": 0,
+          "median_gain": 552.3146260885459,
+          "ci95": [
+            397.6892777059679,
+            660.2550479274682
+          ],
+          "p": 1.6305707200610764e-21
+        }
+      },
+      "ar_mainbelt": {
+        "median_arcmin": 12.066445511930725,
+        "full_over_family": {
+          "wins": 90,
+          "losses": 6,
+          "ties": 0,
+          "median_gain": 517.3552476560652,
+          "ci95": [
+            305.40012687394255,
+            691.5921306958859
+          ],
+          "p": 2.5032559976926473e-20
+        }
+      }
+    },
+    "30": {
+      "ar_unfiltered": {
+        "median_arcmin": 145.21517051136797,
+        "full_over_family": {
+          "wins": 91,
+          "losses": 5,
+          "ties": 0,
+          "median_gain": 7194.7072104505205,
+          "ci95": [
+            6244.49081786154,
+            9930.959759095676
+          ],
+          "p": 1.6305707200610764e-21
+        }
+      },
+      "ar_mainbelt": {
+        "median_arcmin": 106.97177720389705,
+        "full_over_family": {
+          "wins": 88,
+          "losses": 8,
+          "ties": 0,
+          "median_gain": 5506.9595104081445,
+          "ci95": [
+            3462.135561011222,
+            8058.317136041394
+          ],
+          "p": 3.673235528056121e-18
+        }
+      }
+    }
+  }
+}

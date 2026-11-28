@@ -1,0 +1,151 @@
+{
+ "n_rows": 116232,
+ "n_targets": 3000,
+ "used": {
+  "train_rows": 87031,
+  "test_rows": 28934,
+  "train_targets": 2245,
+  "test_targets": 748
+ },
+ "paired_feature_repair": {
+  "test_mismatched_rows": 20416,
+  "test_after_cutoff_rows": 54,
+  "aligned": {
+   "r2": 0.5847623791365955,
+   "mae": 0.1932964438053402,
+   "n_train": 61509,
+   "n_test": 20416
+  },
+  "legacy": {
+   "r2": 0.5572947684078338,
+   "mae": 0.20094919271040237,
+   "n_train": 61509,
+   "n_test": 20416
+  }
+ },
+ "learning_curve": {
+  "300": {
+   "mean": 0.8064181178801982,
+   "std": 0.001193656592953706,
+   "n": 3
+  },
+  "600": {
+   "mean": 0.8219536423234888,
+   "std": 0.003399221432586597,
+   "n": 3
+  },
+  "1200": {
+   "mean": 0.8330869086805057,
+   "std": 0.002568637207182745,
+   "n": 3
+  },
+  "2000": {
+   "mean": 0.8396645642128252,
+   "std": 0.00012856163775832268,
+   "n": 3
+  },
+  "2245": {
+   "mean": 0.8417625072019851,
+   "std": 0.000596527156936168,
+   "n": 3
+  }
+ },
+ "results": {
+  "mean_baseline": {
+   "r2": -0.00095574234624074,
+   "mae": 0.5282106592052337
+  },
+  "power_law": {
+   "r2": 0.6504916893956985,
+   "mae": 0.2968487686604871,
+   "coef": [
+    1.9875331733085404,
+    -0.6633354091447689,
+    -0.14987049525669843
+   ]
+  },
+  "AR_spread_only(lgb)": {
+   "r2": 0.8135616167139761,
+   "mae": 0.20657206911090675,
+   "n_feats": 9
+  },
+  "AR_spread+attr(lgb)": {
+   "r2": 0.8201387569476581,
+   "mae": 0.2026529561034175,
+   "n_feats": 14
+  },
+  "all_feats_lightgbm": {
+   "r2": 0.8422718652376461,
+   "mae": 0.1868850681113182,
+   "n_feats": 35
+  },
+  "all_feats_histgb": {
+   "r2": 0.8421849062512485,
+   "mae": 0.18634157985714153,
+   "n_feats": 35
+  },
+  "all_feats_rf": {
+   "r2": 0.8306261446698213,
+   "mae": 0.19453007706169878,
+   "n_feats": 35
+  },
+  "all_feats_mlp": {
+   "r2": 0.8156039048077733,
+   "mae": 0.20457672537720936,
+   "n_feats": 35
+  },
+  "ablation_no_AR": {
+   "r2": 0.8084288494545749,
+   "mae": 0.21157800570529908,
+   "n_feats": 26
+  },
+  "ablation_no_ext_features": {
+   "r2": 0.821066222696097,
+   "mae": 0.20241695548916308,
+   "n_feats": 17
+  },
+  "h30_lightgbm": {
+   "r2": 0.9260604071164357,
+   "mae": 0.17440393278402672
+  }
+ },
+ "features_all": [
+  "n_obs",
+  "arc_days",
+  "n_stations",
+  "sky_rate",
+  "coverage",
+  "frac_pre2000",
+  "mean_sin_alt",
+  "obs_per_day",
+  "station_entropy",
+  "frac_ccd",
+  "med_gap",
+  "max_gap",
+  "obs_asym",
+  "epoch_p10",
+  "epoch_p90",
+  "std_sin_alt",
+  "frac_south",
+  "lon_entropy",
+  "W",
+  "n",
+  "mainbelt_filter",
+  "attr_cond",
+  "attr_rank",
+  "attr_rms",
+  "ang_rate",
+  "arc_days_actual",
+  "ar_a_spread",
+  "ar_a_p16",
+  "ar_a_p84",
+  "ar_e_spread",
+  "ar_i_spread",
+  "ar_rho_med",
+  "ar_n",
+  "ar_rms_fit",
+  "ar_cond"
+ ],
+ "split_sha256": "a5facf545f2593acbfc89aabc1552657f8433c3b9a7fe48dfbfeb3ef45df569b",
+ "source_sha256": "c1fccf4716c536e5592e7b8daa9807a8def50d74d49689eb5364abe419e96284"
+}
