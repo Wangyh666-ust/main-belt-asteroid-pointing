@@ -1,0 +1,5 @@
+A learned offset reduces median 7-day pointing error from 6.17 to 2.38 arcmin
+The corrected pointing beats a training-selected blend on 70 of 96 asteroids
+A separate 745-asteroid test set shows a similar week-ahead gain
+A field of radius 5 arcmin covers 79 of 96 positions after correction
+The 30-day gain over the blend is uncertain in the 96-asteroid sample
