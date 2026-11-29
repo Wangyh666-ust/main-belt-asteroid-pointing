@@ -1,0 +1,268 @@
+{
+  "common_four_30d": {
+    "ml_test": {
+      "n": 382,
+      "ml_median_arcmin": 18.69718473908613,
+      "orbit": {
+        "median_arcmin": 26.364194514131665,
+        "wins_for_ml": 271,
+        "paired_gain_arcmin": 10.492811176683812,
+        "pointwise_ci_arcmin": [
+          8.953677685900326,
+          12.791151986712263
+        ]
+      },
+      "blend": {
+        "median_arcmin": 23.971748698664804,
+        "wins_for_ml": 258,
+        "paired_gain_arcmin": 4.568329894854391,
+        "pointwise_ci_arcmin": [
+          3.7826532122729417,
+          5.9136710205681995
+        ]
+      }
+    },
+    "independent": {
+      "n": 43,
+      "ml_median_arcmin": 20.782581774485305,
+      "orbit": {
+        "median_arcmin": 19.16052780380925,
+        "wins_for_ml": 27,
+        "paired_gain_arcmin": 4.948177153587441,
+        "pointwise_ci_arcmin": [
+          -2.0616461901502663,
+          12.589284053388301
+        ]
+      },
+      "blend": {
+        "median_arcmin": 19.092463120335946,
+        "wins_for_ml": 22,
+        "paired_gain_arcmin": 0.19205770997870103,
+        "pointwise_ci_arcmin": [
+          -3.6085727613304264,
+          4.719855080636607
+        ]
+      }
+    }
+  },
+  "coverage": {
+    "ml_test": {
+      "7": {
+        "2": {
+          "ml": 299,
+          "orbit": 34,
+          "linear": 53,
+          "blend": 131
+        },
+        "5": {
+          "ml": 597,
+          "orbit": 238,
+          "linear": 287,
+          "blend": 424
+        },
+        "10": {
+          "ml": 708,
+          "orbit": 631,
+          "linear": 579,
+          "blend": 668
+        },
+        "30": {
+          "ml": 743,
+          "orbit": 742,
+          "linear": 742,
+          "blend": 742
+        }
+      },
+      "30": {
+        "2": {
+          "ml": 6,
+          "orbit": 3,
+          "linear": 0,
+          "blend": 5
+        },
+        "5": {
+          "ml": 57,
+          "orbit": 18,
+          "linear": 2,
+          "blend": 27
+        },
+        "10": {
+          "ml": 164,
+          "orbit": 78,
+          "linear": 7,
+          "blend": 95
+        },
+        "30": {
+          "ml": 555,
+          "orbit": 438,
+          "linear": 51,
+          "blend": 450
+        }
+      }
+    },
+    "independent": {
+      "7": {
+        "2": {
+          "ml": 36,
+          "orbit": 5,
+          "linear": 13,
+          "blend": 16
+        },
+        "5": {
+          "ml": 79,
+          "orbit": 30,
+          "linear": 44,
+          "blend": 61
+        },
+        "10": {
+          "ml": 91,
+          "orbit": 82,
+          "linear": 80,
+          "blend": 86
+        },
+        "30": {
+          "ml": 95,
+          "orbit": 95,
+          "linear": 96,
+          "blend": 95
+        }
+      },
+      "30": {
+        "2": {
+          "ml": 0,
+          "orbit": 0,
+          "linear": 0,
+          "blend": 0
+        },
+        "5": {
+          "ml": 3,
+          "orbit": 1,
+          "linear": 0,
+          "blend": 3
+        },
+        "10": {
+          "ml": 19,
+          "orbit": 16,
+          "linear": 0,
+          "blend": 15
+        },
+        "30": {
+          "ml": 73,
+          "orbit": 58,
+          "linear": 5,
+          "blend": 67
+        }
+      }
+    }
+  },
+  "calendar_holdout": {
+    "7": {
+      "train_n": 1933,
+      "chosen": {
+        "leaves": 15,
+        "rounds": 200,
+        "scale": 1.0,
+        "median": 144.72245669814026
+      },
+      "weight": 0.45,
+      "ml_test": {
+        "n": 99,
+        "ml_median_arcmin": 3.1804066228586794,
+        "orbit": {
+          "median_arcmin": 6.703165389494533,
+          "wins_for_ml": 78,
+          "paired_gain_arcmin": 3.4166027647508312,
+          "pointwise_ci_arcmin": [
+            2.4855999863498,
+            4.627669263768448
+          ]
+        },
+        "blend": {
+          "median_arcmin": 4.429135849639576,
+          "wins_for_ml": 68,
+          "paired_gain_arcmin": 0.8185320278136108,
+          "pointwise_ci_arcmin": [
+            0.28689096319935625,
+            1.2563466715373408
+          ]
+        }
+      },
+      "independent": {
+        "n": 19,
+        "ml_median_arcmin": 3.0775237617960958,
+        "orbit": {
+          "median_arcmin": 7.204021084567612,
+          "wins_for_ml": 17,
+          "paired_gain_arcmin": 4.767671177101279,
+          "pointwise_ci_arcmin": [
+            3.9363581383333797,
+            5.9971630256336095
+          ]
+        },
+        "blend": {
+          "median_arcmin": 4.984619314505696,
+          "wins_for_ml": 16,
+          "paired_gain_arcmin": 1.0575396633893461,
+          "pointwise_ci_arcmin": [
+            0.3385303707663236,
+            2.7219080954467842
+          ]
+        }
+      }
+    },
+    "30": {
+      "train_n": 1933,
+      "chosen": {
+        "leaves": 15,
+        "rounds": 200,
+        "scale": 1.0,
+        "median": 1142.4345749665936
+      },
+      "weight": 0.075,
+      "ml_test": {
+        "n": 99,
+        "ml_median_arcmin": 22.646429731936944,
+        "orbit": {
+          "median_arcmin": 27.48611877375097,
+          "wins_for_ml": 64,
+          "paired_gain_arcmin": 9.373443543803045,
+          "pointwise_ci_arcmin": [
+            3.5179225914281878,
+            11.764065073321103
+          ]
+        },
+        "blend": {
+          "median_arcmin": 25.869001543190773,
+          "wins_for_ml": 63,
+          "paired_gain_arcmin": 3.5932931245968187,
+          "pointwise_ci_arcmin": [
+            0.949903353765194,
+            6.003003692425784
+          ]
+        }
+      },
+      "independent": {
+        "n": 19,
+        "ml_median_arcmin": 17.82922828525419,
+        "orbit": {
+          "median_arcmin": 26.183865601864117,
+          "wins_for_ml": 13,
+          "paired_gain_arcmin": 5.971141912927669,
+          "pointwise_ci_arcmin": [
+            -5.10880679864937,
+            14.727523745287211
+          ]
+        },
+        "blend": {
+          "median_arcmin": 24.02139176460127,
+          "wins_for_ml": 14,
+          "paired_gain_arcmin": 5.130805569774501,
+          "pointwise_ci_arcmin": [
+            1.5487336952408555,
+            11.28555158892248
+          ]
+        }
+      }
+    }
+  }
+}
